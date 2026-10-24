@@ -1,0 +1,51 @@
+const BASE_URL = 'http://localhost:5000/api';
+
+export async function loginAdmin(usuario, password) {
+  const res = await fetch(`${BASE_URL}/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usuario, password }),
+  });
+  return res.json();
+}
+
+export async function getCitas(token) {
+  const res = await fetch(`${BASE_URL}/admin/citas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.json();
+}
+
+export async function cambiarEstado(
+  radicado,
+  estado,
+  token,
+  observacion = null
+) {
+  const res = await fetch(`${BASE_URL}/citas/${radicado}/estado`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ estado, observacion }),
+  });
+  return res.json();
+}
+
+export async function cambiarEstadoForzado(
+  radicado,
+  estado,
+  token,
+  observacion = null
+) {
+  const res = await fetch(`${BASE_URL}/citas/${radicado}/estado`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ estado, forzar: true, observacion }),
+  });
+  return res.json();
+}

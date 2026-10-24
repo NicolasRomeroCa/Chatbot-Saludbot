@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: sivfi_mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - sivfi_network
+
+  servidor:
+    build: ./servidor
+    container_name: sivfi_servidor
+    ports:
+      - '5000:5000'
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:27017/chatbot
+      - JWT_SECRET=sivfi_secret_key_2026
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASS=${EMAIL_PASS}
+    depends_on:
+      - mongodb
+    volumes:
+      - ./servidor/uploads:/app/uploads
+    networks:
+      - sivfi_network
+
+  chatbot:
+    build: ./chatbot
+    container_name: sivfi_chatbot
+    ports:
+      - '5174:80'
+    networks:
+      - sivfi_network
+
+  admin:
+    build: ./admin
+    container_name: sivfi_admin
+    ports:
+      - '5173:80'
+    networks:
+      - sivfi_network
+
+volumes:
+  mongo_data:
+
+networks:
+  sivfi_network:
+    driver: bridge
