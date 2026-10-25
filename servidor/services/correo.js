@@ -6,10 +6,13 @@ function crearTransporter() {
 
   if (!user || !pass) return null;
 
-  return nodemailer.createTransport({
-    service: 'gmail', // Usar el servicio integrado de gmail evita problemas de puertos manuales
-    auth: { user, pass },
-    family: 4         // Mantiene el bypass para IPv6 en Render
+return nodemailer.createTransport({
+  service: 'gmail',
+  auth: { user, pass },
+  tls: {
+    rejectUnauthorized: false
+  },
+  family: 4  // ← fuerza IPv4    // Mantiene el bypass para IPv6 en Render
   });
 }
 export async function enviarCorreoResumen({
