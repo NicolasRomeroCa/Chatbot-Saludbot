@@ -4,21 +4,12 @@ function crearTransporter() {
   const user = process.env.EMAIL_USER;
   const pass = process.env.EMAIL_PASS;
 
-  if (!user || !pass) {
-    console.warn('⚠️ Credenciales de correo no disponibles, usando Ethereal');
-    return null;
-  }
+  if (!user || !pass) return null;
 
   return nodemailer.createTransport({
-    host: '142.250.185.108', // 🌟 IP fija de IPv4 de smtp.gmail.com (Bypassea el DNS IPv6 de Render)
-    port: 465,
-    secure: true,
+    service: 'gmail', // Usar el servicio integrado de gmail evita problemas de puertos manuales
     auth: { user, pass },
-    tls: {
-      rejectUnauthorized: false,
-      servername: 'smtp.gmail.com' // Necesario para que el certificado SSL de Google coincida con la IP
-    },
-    family: 4
+    family: 4         // Mantiene el bypass para IPv6 en Render
   });
 }
 export async function enviarCorreoResumen({
