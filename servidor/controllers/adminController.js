@@ -53,25 +53,41 @@ export async function exportarSimulacion(req, res) {
   try {
     const citas = await Cita.find().sort({ fechaSolicitud: 1 });
 
-    const datos = citas.map((c, i) => ({
-      participante: `U-${String(i + 1).padStart(2, '0')}`,
-      especialidad: c.especialidad,
-      dolor: c.dolor,
-      tiempo: c.tiempo,
-      limitacion: c.limitacion,
-      edad: c.edad,
-      reagenda: c.reagenda,
-      espera: c.espera,
-      prioridad: c.prioridad,
-      radicado: c.radicado,
-      estado: c.estado,
-      fecha: c.fechaSolicitud?.toISOString().slice(0, 10),
-      correo: c.correo || 'no proporcionado',
-      flujoCompletado: 'Sí',
-    }));
+    const datos = citas.map((c, i) => {
+      // 🛡️ Blindaje seguro para la fecha: funciona si es fecha, texto o si no existe
+      let fechaFormateada = '';
+      if (c.fechaSolicitud) {
+        try {
+          fechaFormateada =
+            c.fechaSolicitud instanceof Date
+              ? c.fechaSolicitud.toISOString().slice(0, 10)
+              : String(c.fechaSolicitud).slice(0, 10);
+        } catch {
+          fechaFormateada = '';
+        }
+      }
+
+      return {
+        participante: `U-${String(i + 1).padStart(2, '0')}`,
+        especialidad: c.especialidad || '',
+        dolor: c.dolor || '',
+        tiempo: c.tiempo || '',
+        limitacion: c.limitacion || '',
+        edad: c.edad || '',
+        reagenda: c.reagenda || '',
+        espera: c.espera || '',
+        prioridad: c.prioridad || '',
+        radicado: c.radicado || '',
+        estado: c.estado || '',
+        fecha: fechaFormateada,
+        correo: c.correo || 'no proporcionado',
+        flujoCompletado: 'Sí',
+      };
+    });
 
     res.json({ ok: true, total: datos.length, datos });
   } catch (err) {
+    console.error('Error detallado en exportarSimulacion:', err); // 👈 Esto te dejará ver el error exacto en los logs de Render si vuelve a pasar
     res.status(500).json({ ok: false, mensaje: 'Error al exportar' });
   }
 }
