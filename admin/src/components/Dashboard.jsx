@@ -544,7 +544,7 @@ export default function Dashboard({ token, onCerrar }) {
               {/* Orden médica */}
               {citaSeleccionada.ordenMedica && (
                 <a
-                  href={`http://localhost:5000/uploads/${citaSeleccionada.ordenMedica}`}
+                  href={`https://sivfi-servidor.onrender.com/uploads/${citaSeleccionada.ordenMedica}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{
