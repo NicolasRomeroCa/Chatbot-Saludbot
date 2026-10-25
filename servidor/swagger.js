@@ -13,7 +13,10 @@ const options = {
         email: 'naromero1801@gmail.com',
       },
     },
-    servers: [{ url: 'http://localhost:5000', description: 'Servidor local' }],
+    servers: [
+  { url: 'https://sivfi-servidor.onrender.com', description: 'Servidor producción' },
+  { url: 'http://localhost:5000', description: 'Servidor local' }
+],
     components: {
       securitySchemes: {
         bearerAuth: {
