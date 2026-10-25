@@ -9,9 +9,12 @@ function crearTransporter() {
     return null;
   }
 
-  return nodemailer.createTransport({
-    service: 'gmail',
+return nodemailer.createTransport({
+    host: 'smtp.gmail.com', // Servidor SMTP oficial de Gmail
+    port: 465,              // Puerto seguro para SSL
+    secure: true,           // true para el puerto 465
     auth: { user, pass },
+    family: 4               // 🌟 FUERZA EL USO DE IPv4 (Evita el error ENETUNREACH en Render)
   });
 }
 
