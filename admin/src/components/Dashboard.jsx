@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { getCitas, cambiarEstado, cambiarEstadoForzado } from '../services/api';
 
+// URL base inteligente: usa la variable de entorno de Vercel/Render, o localhost si estás probando en tu PC
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const COLORES_PRIORIDAD = {
   Alta: { bg: '#FAECE7', color: '#993C1D' },
   Media: { bg: '#FAEEDA', color: '#854F0B' },
@@ -21,7 +24,7 @@ export default function Dashboard({ token, onCerrar }) {
   const [citaSeleccionada, setCitaSeleccionada] = useState(null);
   const [cambiandoEstado, setCambiandoEstado] = useState(false);
   const [modalSinCorreo, setModalSinCorreo] = useState(null);
-  const [modalObservacion, setModalObservacion] = useState(null); // { radicado, estado }
+  const [modalObservacion, setModalObservacion] = useState(null);
   const [observacionTexto, setObservacionTexto] = useState('');
   const detalleRef = useRef(null);
 
@@ -42,7 +45,6 @@ export default function Dashboard({ token, onCerrar }) {
   }
 
   async function handleCambiarEstado(radicado, estado) {
-    // Si es cancelación pedir observación primero
     if (estado === 'Cancelada') {
       setObservacionTexto('');
       setModalObservacion({ radicado, estado });
@@ -94,59 +96,40 @@ export default function Dashboard({ token, onCerrar }) {
   }
 
   async function exportarDatos() {
-    const res = await fetch('http://localhost:5000/api/admin/exportar', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
+    try {
+      // 🌟 CORREGIDO: Usa la URL dinámica en lugar de localhost fijo
+      const res = await fetch(`${API_URL}/api/admin/exportar`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!data.datos) return;
 
-    // Convertir a CSV
-    const headers = [
-      'Participante',
-      'Especialidad',
-      'Dolor',
-      'Tiempo síntomas',
-      'Limitación',
-      'Grupo prioritario',
-      'Reagendamiento',
-      'Espera prolongada',
-      'Puntaje',
-      'Clasificación',
-      'Radicado',
-      'Estado',
-      'Fecha',
-      'Correo',
-      'Flujo completado',
-    ];
+      const headers = [
+        'Participante', 'Especialidad', 'Dolor', 'Tiempo síntomas', 'Limitación',
+        'Grupo prioritario', 'Reagendamiento', 'Espera prolongada', 'Puntaje',
+        'Clasificación', 'Radicado', 'Estado', 'Fecha', 'Correo', 'Flujo completado',
+      ];
 
-    const filas = data.datos.map((d) =>
-      [
-        d.participante,
-        d.especialidad,
-        d.dolor,
-        d.tiempo,
-        d.limitacion,
-        d.edad,
-        d.reagenda,
-        d.espera,
-        calcularPuntaje(d),
-        d.prioridad,
-        d.radicado,
-        d.estado,
-        d.fecha,
-        d.correo,
-        d.flujoCompletado,
-      ]
-        .map((v) => `"${v}"`)
-        .join(',')
-    );
+      const filas = data.datos.map((d) =>
+        [
+          d.participante, d.especialidad, d.dolor, d.tiempo, d.limitacion,
+          d.edad, d.reagenda, d.espera, calcularPuntaje(d), d.prioridad,
+          d.radicado, d.estado, d.fecha, d.correo, d.flujoCompletado,
+        ]
+          .map((v) => `"${v}"`)
+          .join(',')
+      );
 
-    const csv = [headers.join(','), ...filas].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'simulacion_sivfi.csv';
-    a.click();
+      const csv = [headers.join(','), ...filas].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'simulacion_sivfi.csv';
+      a.click();
+    } catch (error) {
+      console.error('Error al exportar datos:', error);
+    }
   }
 
   function calcularPuntaje(d) {
@@ -544,7 +527,8 @@ export default function Dashboard({ token, onCerrar }) {
               {/* Orden médica */}
               {citaSeleccionada.ordenMedica && (
                 <a
-                  href={`http://localhost:5000/uploads/${citaSeleccionada.ordenMedica}`}
+                  // 🌟 CORREGIDO: Usa la URL dinámica para ver los PDFs en producción
+                  href={`${API_URL}/uploads/${citaSeleccionada.ordenMedica}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{
@@ -608,6 +592,7 @@ export default function Dashboard({ token, onCerrar }) {
           </div>
         )}
       </div>
+
       {/* Modal observación cancelación */}
       {modalObservacion && (
         <div
@@ -746,6 +731,7 @@ export default function Dashboard({ token, onCerrar }) {
           </div>
         </div>
       )}
+
       {/* Modal sin correo */}
       {modalSinCorreo && (
         <div
