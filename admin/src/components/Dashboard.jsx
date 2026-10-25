@@ -94,7 +94,7 @@ export default function Dashboard({ token, onCerrar }) {
   }
 
   async function exportarDatos() {
-    const res = await fetch('http://localhost:5000/api/admin/exportar', {
+    const API_URL = import.meta.env.VITE_API_URL || 'https://sivfi-servidor.onrender.com';
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
