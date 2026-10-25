@@ -528,7 +528,7 @@ export default function Dashboard({ token, onCerrar }) {
               {citaSeleccionada.ordenMedica && (
                 <a
                   // 🌟 CORREGIDO: Usa la URL dinámica para ver los PDFs en producción
-                  href={`${API_URL}/uploads/${citaSeleccionada.ordenMedica}`}
+                  href={`${import.meta.env.VITE_API_URL?.replace('/api', '')}/uploads/${citaSeleccionada.ordenMedica}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{
