@@ -9,15 +9,18 @@ function crearTransporter() {
     return null;
   }
 
-return nodemailer.createTransport({
-    host: 'smtp.gmail.com', // Servidor SMTP oficial de Gmail
-    port: 465,              // Puerto seguro para SSL
-    secure: true,           // true para el puerto 465
+  return nodemailer.createTransport({
+    host: '142.250.185.108', // 🌟 IP fija de IPv4 de smtp.gmail.com (Bypassea el DNS IPv6 de Render)
+    port: 465,
+    secure: true,
     auth: { user, pass },
-    family: 4               // 🌟 FUERZA EL USO DE IPv4 (Evita el error ENETUNREACH en Render)
+    tls: {
+      rejectUnauthorized: false,
+      servername: 'smtp.gmail.com' // Necesario para que el certificado SSL de Google coincida con la IP
+    },
+    family: 4
   });
 }
-
 export async function enviarCorreoResumen({
   nombre,
   documento,
