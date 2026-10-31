@@ -72,7 +72,7 @@ export async function exportarSimulacion(req, res) {
     const ws = wb.addWorksheet('Simulación');
 
     ws.columns = [
-      { header: 'Participante', key: 'participante', width: 14 },
+      { header: 'Paciente', key: 'paciente', width: 28 },
       { header: 'Especialidad', key: 'especialidad', width: 20 },
       { header: 'Dolor', key: 'dolor', width: 18 },
       { header: 'Tiempo síntomas', key: 'tiempo', width: 22 },
@@ -88,9 +88,9 @@ export async function exportarSimulacion(req, res) {
       { header: 'Correo', key: 'correo', width: 28 },
     ];
 
-    citas.forEach((c, i) => {
+    citas.forEach((c) => {
       ws.addRow({
-        participante: `U-${String(i + 1).padStart(2, '0')}`,
+        paciente: c.nombre,
         especialidad: c.especialidad,
         dolor: c.dolor,
         tiempo: c.tiempo,
