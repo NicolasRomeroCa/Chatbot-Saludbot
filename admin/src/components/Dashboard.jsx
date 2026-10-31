@@ -1,8 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
-import { getCitas, cambiarEstado, cambiarEstadoForzado } from '../services/api';
+import {
+  getCitas,
+  cambiarEstado,
+  cambiarEstadoForzado,
+  descargarExcel,
+} from '../services/api';
 
-// URL base inteligente: usa la variable de entorno de Vercel/Render, o localhost si estás probando en tu PC
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Base para los archivos (PDFs): la misma URL de la API pero sin el "/api" final
+const FILES_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+).replace(/\/api$/, '');
 
 const COLORES_PRIORIDAD = {
   Alta: { bg: '#FAECE7', color: '#993C1D' },
@@ -26,6 +33,8 @@ export default function Dashboard({ token, onCerrar }) {
   const [modalSinCorreo, setModalSinCorreo] = useState(null);
   const [modalObservacion, setModalObservacion] = useState(null);
   const [observacionTexto, setObservacionTexto] = useState('');
+  const [exportando, setExportando] = useState(false);
+  const [errorExport, setErrorExport] = useState(false);
   const detalleRef = useRef(null);
 
   useEffect(() => {
@@ -96,60 +105,21 @@ export default function Dashboard({ token, onCerrar }) {
   }
 
   async function exportarDatos() {
+    setExportando(true);
+    setErrorExport(false);
     try {
-      // 🌟 CORREGIDO: Usa la URL dinámica en lugar de localhost fijo
-      const res = await fetch(`${API_URL}/api/admin/exportar`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      if (!data.datos) return;
-
-      const headers = [
-        'Participante', 'Especialidad', 'Dolor', 'Tiempo síntomas', 'Limitación',
-        'Grupo prioritario', 'Reagendamiento', 'Espera prolongada', 'Puntaje',
-        'Clasificación', 'Radicado', 'Estado', 'Fecha', 'Correo', 'Flujo completado',
-      ];
-
-      const filas = data.datos.map((d) =>
-        [
-          d.participante, d.especialidad, d.dolor, d.tiempo, d.limitacion,
-          d.edad, d.reagenda, d.espera, calcularPuntaje(d), d.prioridad,
-          d.radicado, d.estado, d.fecha, d.correo, d.flujoCompletado,
-        ]
-          .map((v) => `"${v}"`)
-          .join(',')
-      );
-
-      const csv = [headers.join(','), ...filas].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = await descargarExcel(token);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'simulacion_sivfi.csv';
+      a.download = 'Informacion_Simulacion.xlsx';
       a.click();
-    } catch (error) {
-      console.error('Error al exportar datos:', error);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Error exportando:', err);
+      setErrorExport(true);
     }
-  }
-
-  function calcularPuntaje(d) {
-    let p = 0;
-    const dolorMap = {
-      '1 — Sin dolor': 0,
-      '2 — Leve': 1,
-      '3 — Moderado': 2,
-      '4 — Fuerte': 3,
-      '5 — Insoportable': 4,
-    };
-    p += dolorMap[d.dolor] ?? 0;
-    if (d.tiempo === 'Más de 3 semanas') p += 3;
-    else if (d.tiempo === 'Entre 1 y 3 semanas') p += 2;
-    else p += 1;
-    if (d.limitacion === 'Sí') p += 3;
-    if (d.edad === 'Sí — adulto mayor o con discapacidad') p += 2;
-    if (d.reagenda === 'Sí, ya me cancelaron o no me asignaron') p += 2;
-    if (d.espera === 'Sí') p += 2;
-    return p;
+    setExportando(false);
   }
 
   const estadosSiguientes = {
@@ -254,17 +224,23 @@ export default function Dashboard({ token, onCerrar }) {
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
                 onClick={exportarDatos}
+                disabled={exportando}
                 style={{
                   padding: '6px 12px',
                   borderRadius: '8px',
                   border: '1px solid #0F6E56',
                   background: '#fff',
-                  color: '#0F6E56',
+                  color: errorExport ? '#993C1D' : '#0F6E56',
                   fontSize: '13px',
-                  cursor: 'pointer',
+                  cursor: exportando ? 'default' : 'pointer',
+                  opacity: exportando ? 0.6 : 1,
                 }}
               >
-                📎 Exportar CSV
+                {exportando
+                  ? 'Generando...'
+                  : errorExport
+                    ? 'Error, reintentar'
+                    : '⬇ Exportar Excel'}
               </button>
               <button
                 onClick={cargarCitas}
@@ -527,8 +503,7 @@ export default function Dashboard({ token, onCerrar }) {
               {/* Orden médica */}
               {citaSeleccionada.ordenMedica && (
                 <a
-                  // 🌟 CORREGIDO: Usa la URL dinámica para ver los PDFs en producción
-                  href={`${import.meta.env.VITE_API_URL?.replace('/api', '')}/uploads/${citaSeleccionada.ordenMedica}`}
+                  href={`${FILES_URL}/uploads/${citaSeleccionada.ordenMedica}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{

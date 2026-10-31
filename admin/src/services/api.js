@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export async function loginAdmin(usuario, password) {
   const res = await fetch(`${BASE_URL}/admin/login`, {
@@ -48,4 +48,12 @@ export async function cambiarEstadoForzado(
     body: JSON.stringify({ estado, forzar: true, observacion }),
   });
   return res.json();
+}
+
+export async function descargarExcel(token) {
+  const res = await fetch(`${BASE_URL}/admin/exportar`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('No se pudo generar el archivo');
+  return res.blob();
 }
