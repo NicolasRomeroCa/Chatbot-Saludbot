@@ -1,10 +1,10 @@
 import express from 'express';
-import multer from 'multer';
 import {
   crearCita,
   consultarCita,
   cancelarCita,
   actualizarEstado,
+  descargarOrden,
 } from '../controllers/citasController.js';
 import { verificarToken } from '../middleware/auth.js';
 
