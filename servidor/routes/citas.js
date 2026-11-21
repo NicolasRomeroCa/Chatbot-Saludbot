@@ -10,15 +10,11 @@ import { verificarToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
-  filename: (req, file, cb) => {
-    const unico = `${Date.now()}-${file.originalname}`;
-    cb(null, unico);
-  },
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, file.mimetype === 'application/pdf'),
 });
-
-const upload = multer({ storage });
 
 /**
  * @swagger
@@ -154,5 +150,7 @@ router.patch('/:radicado/cancelar', verificarToken, cancelarCita);
  *         description: Estado actualizado exitosamente
  */
 router.patch('/:radicado/estado', actualizarEstado);
+
+router.get('/:radicado/orden', verificarToken, descargarOrden);
 
 export default router;

@@ -21,6 +21,8 @@ const CitaSchema = new mongoose.Schema({
     default: 'Solicitada',
   },
   fechaSolicitud: { type: Date, default: Date.now },
+  ordenMedicaData: { type: Buffer, select: false },
+  ordenMedicaTipo: { type: String },
 });
 
 export default mongoose.model('Cita', CitaSchema);

@@ -57,3 +57,11 @@ export async function descargarExcel(token) {
   if (!res.ok) throw new Error('No se pudo generar el archivo');
   return res.blob();
 }
+
+export async function verOrdenMedica(radicado, token) {
+  const res = await fetch(`${BASE_URL}/citas/${radicado}/orden`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('No se pudo abrir la orden');
+  return res.blob();
+}

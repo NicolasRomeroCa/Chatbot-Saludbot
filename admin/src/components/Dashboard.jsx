@@ -4,12 +4,8 @@ import {
   cambiarEstado,
   cambiarEstadoForzado,
   descargarExcel,
+  verOrdenMedica,
 } from '../services/api';
-
-// Base para los archivos (PDFs): la misma URL de la API pero sin el "/api" final
-const FILES_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-).replace(/\/api$/, '');
 
 const COLORES_PRIORIDAD = {
   Alta: { bg: '#FAECE7', color: '#993C1D' },
@@ -36,6 +32,7 @@ export default function Dashboard({ token, onCerrar }) {
   const [exportando, setExportando] = useState(false);
   const [errorExport, setErrorExport] = useState(false);
   const detalleRef = useRef(null);
+  const [errorOrden, setErrorOrden] = useState(false);
 
   useEffect(() => {
     cargarCitas();
@@ -120,6 +117,18 @@ export default function Dashboard({ token, onCerrar }) {
       setErrorExport(true);
     }
     setExportando(false);
+  }
+
+  async function abrirOrden(radicado) {
+    setErrorOrden(false);
+    const ventana = window.open('', '_blank');
+    try {
+      const blob = await verOrdenMedica(radicado, token);
+      ventana.location.href = URL.createObjectURL(blob);
+    } catch {
+      ventana?.close();
+      setErrorOrden(true);
+    }
   }
 
   const estadosSiguientes = {
@@ -502,25 +511,33 @@ export default function Dashboard({ token, onCerrar }) {
 
               {/* Orden médica */}
               {citaSeleccionada.ordenMedica && (
-                <a
-                  href={`${FILES_URL}/uploads/${citaSeleccionada.ordenMedica}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    display: 'block',
-                    marginTop: '4px',
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    background: '#f8faf9',
-                    border: '1px solid #e2e8e5',
-                    color: '#0F6E56',
-                    fontSize: '13px',
-                    textDecoration: 'none',
-                    textAlign: 'center',
-                  }}
-                >
-                  📎 Ver orden médica PDF
-                </a>
+                <>
+                  <button
+                    onClick={() => abrirOrden(citaSeleccionada.radicado)}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      marginTop: '4px',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      background: '#f8faf9',
+                      border: '1px solid #e2e8e5',
+                      color: '#0F6E56',
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    📎 Ver orden médica PDF
+                  </button>
+                  {errorOrden && (
+                    <p
+                      style={{ fontSize: '12px', color: '#993C1D', margin: 0 }}
+                    >
+                      No se pudo abrir la orden. Puede que se haya cargado antes
+                      de este cambio.
+                    </p>
+                  )}
+                </>
               )}
 
               {/* Cambiar estado */}

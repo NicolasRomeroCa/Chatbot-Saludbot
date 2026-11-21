@@ -19,7 +19,7 @@ export async function crearCita(req, res) {
       dias,
     } = req.body;
 
-    const ordenMedica = req.file ? req.file.filename : null;
+    const ordenMedica = req.file ? req.file.originalname : null;
 
     const nueva = new Cita({
       documento,
@@ -35,6 +35,8 @@ export async function crearCita(req, res) {
       radicado,
       ordenMedica,
       correo,
+      ordenMedicaData: req.file?.buffer,
+      ordenMedicaTipo: req.file?.mimetype,
     });
 
     await nueva.save();
@@ -171,5 +173,26 @@ export async function actualizarEstado(req, res) {
     res.json({ ok: true, mensaje: `Estado actualizado a ${estado}`, cita });
   } catch (err) {
     res.status(500).json({ ok: false, mensaje: 'Error al actualizar estado' });
+  }
+}
+
+export async function descargarOrden(req, res) {
+  try {
+    if (req.usuario.rol !== 'admin') {
+      return res.status(403).json({ ok: false, mensaje: 'Sin permiso' });
+    }
+    const cita = await Cita.findOne({ radicado: req.params.radicado }).select(
+      '+ordenMedicaData'
+    );
+    if (!cita?.ordenMedicaData) {
+      return res
+        .status(404)
+        .json({ ok: false, mensaje: 'Esta cita no tiene orden médica' });
+    }
+    res.setHeader('Content-Type', cita.ordenMedicaTipo || 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline');
+    res.send(cita.ordenMedicaData);
+  } catch {
+    res.status(500).json({ ok: false, mensaje: 'Error al obtener la orden' });
   }
 }

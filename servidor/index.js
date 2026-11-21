@@ -18,7 +18,6 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static('uploads'));
 app.use('/api/auth', authRoutes);
 app.use('/api/citas', citasRoutes);
 app.use('/api/admin', adminRoutes);
@@ -44,7 +43,9 @@ mongoose
           password: 'sivfi2026',
           nombre: 'Administrador SIVFI',
         });
-        console.log('✅ Operador administrador creado automáticamente en Atlas.');
+        console.log(
+          '✅ Operador administrador creado automáticamente en Atlas.'
+        );
       }
     } catch (error) {
       console.error('Error al verificar/crear el operador:', error);
