@@ -1,4 +1,5 @@
 import express from 'express';
+import multer from 'multer';
 import {
   crearCita,
   consultarCita,
@@ -10,6 +11,7 @@ import { verificarToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// El PDF se guarda en memoria y luego en MongoDB (máximo 5 MB, solo PDF)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -97,6 +99,35 @@ router.get('/:radicado', verificarToken, consultarCita);
 
 /**
  * @swagger
+ * /api/citas/{radicado}/orden:
+ *   get:
+ *     summary: Descargar la orden médica en PDF (solo operador admin)
+ *     tags: [Citas]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: radicado
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Archivo PDF de la orden médica
+ *         content:
+ *           application/pdf:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       403:
+ *         description: Sin permiso (el token no es de administrador)
+ *       404:
+ *         description: La cita no tiene orden médica guardada
+ */
+router.get('/:radicado/orden', verificarToken, descargarOrden);
+
+/**
+ * @swagger
  * /api/citas/{radicado}/cancelar:
  *   patch:
  *     summary: Cancelar cita desde el chatbot
@@ -150,7 +181,5 @@ router.patch('/:radicado/cancelar', verificarToken, cancelarCita);
  *         description: Estado actualizado exitosamente
  */
 router.patch('/:radicado/estado', actualizarEstado);
-
-router.get('/:radicado/orden', verificarToken, descargarOrden);
 
 export default router;
