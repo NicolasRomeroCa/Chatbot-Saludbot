@@ -7,7 +7,7 @@ import {
   actualizarEstado,
   descargarOrden,
 } from '../controllers/citasController.js';
-import { verificarToken } from '../middleware/auth.js';
+import { verificarToken, soloAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -156,6 +156,8 @@ router.patch('/:radicado/cancelar', verificarToken, cancelarCita);
  *   patch:
  *     summary: Actualizar estado de cita desde el panel admin
  *     tags: [Citas]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: radicado
@@ -180,6 +182,6 @@ router.patch('/:radicado/cancelar', verificarToken, cancelarCita);
  *       200:
  *         description: Estado actualizado exitosamente
  */
-router.patch('/:radicado/estado', actualizarEstado);
+router.patch('/:radicado/estado', verificarToken, soloAdmin, actualizarEstado);
 
 export default router;

@@ -18,3 +18,11 @@ export function verificarToken(req, res, next) {
       .json({ ok: false, mensaje: 'Token inválido o expirado' });
   }
 }
+export function soloAdmin(req, res, next) {
+  if (req.usuario?.rol !== 'admin') {
+    return res
+      .status(403)
+      .json({ ok: false, mensaje: 'Acceso solo para operadores' });
+  }
+  next();
+}

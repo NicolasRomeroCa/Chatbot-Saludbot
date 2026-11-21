@@ -4,7 +4,7 @@ import {
   getCitas,
   exportarSimulacion,
 } from '../controllers/adminController.js';
-import { verificarToken } from '../middleware/auth.js';
+import { verificarToken, soloAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -50,7 +50,7 @@ router.post('/login', loginAdmin);
  *       401:
  *         description: Token requerido
  */
-router.get('/citas', verificarToken, getCitas);
+router.get('/citas', verificarToken, soloAdmin, getCitas);
 
 /**
  * @swagger
@@ -66,6 +66,6 @@ router.get('/citas', verificarToken, getCitas);
  *       401:
  *         description: Token requerido
  */
-router.get('/exportar', verificarToken, exportarSimulacion);
+router.get('/exportar', verificarToken, soloAdmin, exportarSimulacion);
 
 export default router;
