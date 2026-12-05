@@ -189,14 +189,12 @@ podman exec -it sivfi_servidor node crearAdmin.js
 
 ### 5. Acceder al sistema
 
-| Servicio    | URL                               |
-| ----------- | --------------------------------- |
-| Chatbot     | http://localhost:5174             |
-| Panel Admin | http://localhost:5173             |
-| Backend API | http://localhost:5000             |
-| Backend API | http://localhost:5000/api-docs/#/ |
-
----
+| Servicio    | URL                              
+| ----------- | ---------------------------------
+| Chatbot     | https://chatbot-saludbot.vercel.app/
+| Panel Admin | https://chatbot-saludbot-admin.vercel.app/            
+| Backend API | https://sivfi-servidor.onrender.com/             
+| Backend API | https://sivfi-servidor.onrender.com/api-docs/ 
 
 ## Comandos útiles podman
 
@@ -213,22 +211,15 @@ podman compose down
 # Detener y eliminar todos los datos
 podman compose down -v
 ```
-
 ---
-
 ## Seguridad
-
 - JWT con expiración de 30 minutos para pacientes
 - JWT con expiración de 8 horas para el operador admin
 - Tokens almacenados en `sessionStorage` (se limpian al cerrar pestaña)
 - Radicados solo visibles para el documento que los generó
 - Contraseña del operador encriptada con bcrypt
 - Rutas protegidas con middleware de verificación JWT
-
 ---
-
 ## Trabajo futuro
-
 - Integración con WhatsApp Business API (Twilio)
 - Autenticación OTP por WhatsApp
-- Despliegue en Railway + Vercel
