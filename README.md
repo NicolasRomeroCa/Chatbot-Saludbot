@@ -196,6 +196,9 @@ podman exec -it sivfi_servidor node crearAdmin.js
 | Backend API | https://sivfi-servidor.onrender.com/             
 | Backend API | https://sivfi-servidor.onrender.com/api-docs/ 
 
+Nota Técnica sobre el Servidor de Despliegue (Latencia de Reactivación Inicial): 
+Debido a que la infraestructura de servicios API y el servidor Backend se encuentran alojados en capas de despliegue en la nube (Render y Vercel), la plataforma entra en estado de reposo (spin-down) tras periodos de inactividad. Por tal motivo, al ingresar por primera vez al enlace del Chatbot o del Panel Administrador, la respuesta inicial del servidor puede tomar entre 1 y 2 minutos mientras la instancia se reactiva. En caso de experimentar demora en la primera carga, se recomienda esperar un minuto y recargar la página (F5), tras lo cual el flujo conversacional y la administración de radicados operarán con normalidad.
+
 ## Comandos útiles podman
 
 ```bash
